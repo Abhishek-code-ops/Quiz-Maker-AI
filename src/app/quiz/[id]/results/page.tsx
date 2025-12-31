@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/table';
 import Link from 'next/link';
 import { Progress } from '@/components/ui/progress';
+import { cn } from '@/lib/utils';
 
 const mockResults = {
   score: 66,
