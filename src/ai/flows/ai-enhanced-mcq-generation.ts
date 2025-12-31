@@ -19,7 +19,13 @@ const AIEnhancedMCQInputSchema = z.object({
 export type AIEnhancedMCQInput = z.infer<typeof AIEnhancedMCQInputSchema>;
 
 const AIEnhancedMCQOutputSchema = z.object({
-  questions: z.array(z.string()).describe('An array of generated MCQs.'),
+  questions: z.array(
+    z.object({
+      question: z.string(),
+      options: z.array(z.string()),
+      answer: z.string(),
+    })
+  ),
 });
 export type AIEnhancedMCQOutput = z.infer<typeof AIEnhancedMCQOutputSchema>;
 
@@ -41,7 +47,7 @@ const aiEnhancedMCQPrompt = ai.definePrompt({
 
   Ensure that the questions are clear, concise, and relevant to the text. Each question should have four answer options, with only one correct answer.
 
-  Output the questions in a JSON format as an array of strings.
+  Output a JSON object with a "questions" key, which is an array of question objects. Each object should have "question" (string), "options" (array of 4 strings), and "answer" (string) fields.
   `, // Corrected Handlebars syntax
   config: {
     // Example safety settings

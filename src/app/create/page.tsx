@@ -40,7 +40,7 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-import { generateAIEnhancedMCQs } from '@/ai/flows/ai-enhanced-mcq-generation';
+import { generateAIEnhancedMCQs, type AIEnhancedMCQOutput } from '@/ai/flows/ai-enhanced-mcq-generation';
 import { generateRuleBasedMcq } from '@/ai/flows/rule-based-mcq-generation';
 import { useRouter } from 'next/navigation';
 
@@ -120,7 +120,7 @@ export default function CreateQuizPage() {
       const text =
         'This is a mock text from the PDF file. It talks about various concepts to generate questions from. For example, React is a JavaScript library for building user interfaces. The capital of France is Paris.';
 
-      let result;
+      let result: AIEnhancedMCQOutput;
       let generatedViaAI = false;
       try {
         result = await generateAIEnhancedMCQs({
@@ -134,10 +134,7 @@ export default function CreateQuizPage() {
           'AI-enhanced generation failed, falling back to rule-based generation.',
           error
         );
-        const ruleBasedResult = await generateRuleBasedMcq({ text });
-        result = {
-          questions: ruleBasedResult.questions.map(q => JSON.stringify(q)),
-        };
+        result = await generateRuleBasedMcq({ text });
       }
 
       toast({
