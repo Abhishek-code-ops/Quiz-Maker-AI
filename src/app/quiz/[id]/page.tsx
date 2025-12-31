@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, use } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
@@ -37,7 +37,8 @@ const mockQuestions = [
 
 type Answers = { [key: string]: string };
 
-export default function QuizPage({ params }: { params: { id: string } }) {
+export default function QuizPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
   const router = useRouter();
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<Answers>({});
@@ -49,14 +50,14 @@ export default function QuizPage({ params }: { params: { id: string } }) {
         if (prevTime <= 1) {
           clearInterval(timer);
           // Auto-submit logic
-          router.push(`/quiz/${params.id}/results`);
+          router.push(`/quiz/${id}/results`);
           return 0;
         }
         return prevTime - 1;
       });
     }, 1000);
     return () => clearInterval(timer);
-  }, [params.id, router]);
+  }, [id, router]);
 
   const currentQuestion = mockQuestions[currentQuestionIndex];
   const progress = ((currentQuestionIndex + 1) / mockQuestions.length) * 100;
@@ -80,7 +81,7 @@ export default function QuizPage({ params }: { params: { id: string } }) {
   const handleSubmit = () => {
     // In a real app, save answers to Firestore
     console.log('Submitting answers:', answers);
-    router.push(`/quiz/${params.id}/results`);
+    router.push(`/quiz/${id}/results`);
   };
 
   const formatTime = (seconds: number) => {
