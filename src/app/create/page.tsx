@@ -93,11 +93,11 @@ export default function CreateQuizPage() {
 
   const dropzoneClassName = useMemo(() => {
     const base =
-      'border-2 border-dashed rounded-lg p-12 text-center cursor-pointer transition-colors';
-    if (isDragAccept) return `${base} border-primary bg-primary/10`;
+      'border-2 border-dashed rounded-lg p-12 text-center cursor-pointer transition-colors duration-300';
+    if (isDragAccept) return `${base} border-accent bg-accent/10`;
     if (isDragReject) return `${base} border-destructive bg-destructive/10`;
     if (isDragActive) return `${base} border-primary`;
-    return `${base} border-border hover:border-primary/50`;
+    return `${base} border-border hover:border-primary/50 bg-secondary/50`;
   }, [isDragActive, isDragAccept, isDragReject]);
 
   const handleGenerateQuiz = async (values: QuizSettings) => {
@@ -147,6 +147,8 @@ export default function CreateQuizPage() {
         description: generatedViaAI
           ? "We've used our advanced AI to generate the questions."
           : "We've generated a quiz using our standard engine.",
+        variant: 'default',
+        className: 'bg-accent text-accent-foreground'
       });
 
       console.log('Generated Quiz:', result);
@@ -170,20 +172,22 @@ export default function CreateQuizPage() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto">
-      <h1 className="font-headline text-3xl font-bold mb-2">
-        Create a New Quiz
-      </h1>
-      <p className="text-muted-foreground mb-8">
-        Upload a PDF document to automatically generate a multiple-choice quiz.
-      </p>
+    <div className="max-w-5xl mx-auto">
+      <div className="mb-8">
+        <h1 className="text-3xl">
+          Create a New Quiz
+        </h1>
+        <p className="text-muted-foreground mt-1">
+          Upload a PDF document to automatically generate a multiple-choice quiz.
+        </p>
+      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-        <Card className="lg:col-span-1">
+        <Card className="lg:col-span-1 shadow-sm">
           <CardHeader>
-            <CardTitle>Upload PDF</CardTitle>
+            <CardTitle>1. Upload PDF</CardTitle>
             <CardDescription>
-              Drag and drop your file here or click to browse.
+              Drag & drop or click to upload.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -198,7 +202,7 @@ export default function CreateQuizPage() {
                   <div {...getRootProps()} className={dropzoneClassName}>
                     <input {...getInputProps()} />
                     <UploadCloud className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
-                    <p>
+                    <p className="text-sm text-muted-foreground">
                       {isDragActive
                         ? 'Drop the file here ...'
                         : 'Drag & drop a PDF, or click to select'}
@@ -212,7 +216,7 @@ export default function CreateQuizPage() {
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.95 }}
                 >
-                  <div className="flex items-center justify-between p-4 rounded-lg bg-muted border">
+                  <div className="flex items-center justify-between p-3 rounded-lg bg-background border">
                     <div className="flex items-center gap-3 overflow-hidden">
                       <FileIcon className="h-6 w-6 text-primary shrink-0" />
                       <span className="text-sm font-medium truncate">
@@ -224,6 +228,7 @@ export default function CreateQuizPage() {
                       size="icon"
                       onClick={removeFile}
                       aria-label="Remove file"
+                      className="hover:bg-destructive/10"
                     >
                       <X className="h-4 w-4" />
                     </Button>
@@ -234,9 +239,9 @@ export default function CreateQuizPage() {
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-2">
+        <Card className="lg:col-span-2 shadow-sm">
           <CardHeader>
-            <CardTitle>Quiz Configuration</CardTitle>
+            <CardTitle>2. Configure Quiz</CardTitle>
             <CardDescription>
               Adjust the settings for your generated quiz.
             </CardDescription>
@@ -252,7 +257,7 @@ export default function CreateQuizPage() {
                   name="numQuestions"
                   render={({ field: { value, onChange } }) => (
                     <FormItem>
-                      <FormLabel>Number of Questions: {value}</FormLabel>
+                      <FormLabel>Number of Questions: <span className="font-bold text-primary">{value}</span></FormLabel>
                       <FormControl>
                         <Slider
                           min={1}
@@ -271,7 +276,7 @@ export default function CreateQuizPage() {
                   name="difficulty"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Difficulty</FormLabel>
+                      <FormLabel>Difficulty Level</FormLabel>
                       <Select
                         onValueChange={field.onChange}
                         defaultValue={field.value}
@@ -314,7 +319,7 @@ export default function CreateQuizPage() {
                   {isGenerating ? (
                     <>
                       <Loader2 className="animate-spin" />
-                      Generating...
+                      Generating Quiz...
                     </>
                   ) : (
                     <>

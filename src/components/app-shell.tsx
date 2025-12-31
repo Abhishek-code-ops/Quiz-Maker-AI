@@ -3,7 +3,16 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BookOpenCheck, Home, PlusCircle, User, LogOut, Settings } from 'lucide-react';
+import {
+  BookOpenCheck,
+  Home,
+  PlusCircle,
+  User,
+  LogOut,
+  Settings,
+  Bell,
+  PanelLeft,
+} from 'lucide-react';
 
 import {
   SidebarProvider,
@@ -14,6 +23,7 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarInset,
+  SidebarFooter,
 } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -26,18 +36,22 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { ThemeToggle } from './theme-toggle';
 import { SidebarTrigger } from './ui/sidebar';
 
 function Logo() {
   return (
-    <Link href="/" className="flex items-center gap-2.5">
+    <Link
+      href="/"
+      className="flex items-center gap-2.5 text-sidebar-primary-foreground hover:text-sidebar-primary-foreground/80 transition-colors"
+    >
       <svg
-        width="24"
-        height="24"
+        width="28"
+        height="28"
         viewBox="0 0 24 24"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className="text-primary"
+        className="text-sidebar-primary"
       >
         <path
           d="M12 2L2 7V17L12 22L22 17V7L12 2Z"
@@ -68,9 +82,13 @@ function UserNav() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="relative h-9 w-9 rounded-full">
-          <Avatar className="h-9 w-9">
-            <AvatarImage src={userAvatar?.imageUrl} alt="@user" data-ai-hint={userAvatar?.imageHint} />
+        <Button variant="ghost" className="relative h-10 w-10 rounded-full">
+          <Avatar className="h-10 w-10 border-2 border-transparent hover:border-primary transition-colors">
+            <AvatarImage
+              src={userAvatar?.imageUrl}
+              alt="@user"
+              data-ai-hint={userAvatar?.imageHint}
+            />
             <AvatarFallback>U</AvatarFallback>
           </Avatar>
         </Button>
@@ -78,7 +96,7 @@ function UserNav() {
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">User</p>
+            <p className="text-sm font-medium leading-none">Enterprise User</p>
             <p className="text-xs leading-none text-muted-foreground">
               user@example.com
             </p>
@@ -86,11 +104,20 @@ function UserNav() {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
-            <Link href="/profile"><User />Profile</Link>
+          <Link href="/profile">
+            <User />
+            Profile
+          </Link>
         </DropdownMenuItem>
-        <DropdownMenuItem><Settings />Settings</DropdownMenuItem>
+        <DropdownMenuItem>
+          <Settings />
+          Settings
+        </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem><LogOut />Log out</DropdownMenuItem>
+        <DropdownMenuItem>
+          <LogOut />
+          Log out
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -102,7 +129,6 @@ function MainNav() {
     { href: '/', label: 'Dashboard', icon: Home },
     { href: '/create', label: 'Create Quiz', icon: PlusCircle },
     { href: '/quizzes', label: 'My Quizzes', icon: BookOpenCheck },
-    { href: '/profile', label: 'Profile', icon: User },
   ];
 
   return (
@@ -128,21 +154,42 @@ function MainNav() {
 export function AppShell({ children }: { children: ReactNode }) {
   return (
     <SidebarProvider>
-      <Sidebar variant="inset">
+      <Sidebar variant="sidebar" collapsible="icon">
         <SidebarHeader>
           <Logo />
         </SidebarHeader>
         <SidebarContent>
           <MainNav />
         </SidebarContent>
+        <SidebarFooter className="items-center">
+            <SidebarMenu>
+                <SidebarMenuItem>
+                    <SidebarMenuButton asChild tooltip="Profile">
+                        <Link href="/profile">
+                            <User />
+                            <span className="sr-only">Profile</span>
+                        </Link>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
+            </SidebarMenu>
+        </SidebarFooter>
       </Sidebar>
       <SidebarInset>
-        <header className="sticky top-2 z-10 flex h-14 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm sm:h-16 sm:px-6 md:top-0 md:border-none md:bg-transparent md:backdrop-blur-none">
+        <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm sm:px-6">
           <SidebarTrigger className="md:hidden" />
-          <div className="flex-1" />
+          <div className="flex-1">
+            <h1 className="font-headline text-xl font-semibold hidden md:block">
+              QuizKar Enterprise
+            </h1>
+          </div>
+          <ThemeToggle />
+          <Button variant="ghost" size="icon">
+            <Bell className="h-[1.2rem] w-[1.2rem]" />
+            <span className="sr-only">Notifications</span>
+          </Button>
           <UserNav />
         </header>
-        <main className="flex-1 p-4 sm:p-6">{children}</main>
+        <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
       </SidebarInset>
     </SidebarProvider>
   );

@@ -6,6 +6,8 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
 import { useRouter } from 'next/navigation';
+import { Clock, ChevronLeft, ChevronRight, Check } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
 
 const mockQuestions = [
   {
@@ -37,8 +39,8 @@ const mockQuestions = [
 
 type Answers = { [key: string]: string };
 
-export default function QuizPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
+export default function QuizPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const { id } = use(paramsPromise);
   const router = useRouter();
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<Answers>({});
@@ -92,62 +94,85 @@ export default function QuizPage({ params }: { params: Promise<{ id: string }> }
       .padStart(2, '0')}`;
   };
 
+  const cardVariants = {
+    hidden: { opacity: 0, x: 50 },
+    visible: { opacity: 1, x: 0 },
+    exit: { opacity: 0, x: -50 },
+  };
+
+
   return (
-    <div className="max-w-3xl mx-auto flex flex-col gap-4">
-      <Card>
+    <div className="max-w-3xl mx-auto flex flex-col gap-6">
+      <Card className="shadow-sm">
         <CardHeader>
           <div className="flex justify-between items-center">
-            <CardTitle>Quiz: Introduction to React</CardTitle>
-            <div className="font-mono text-lg font-semibold bg-muted px-3 py-1 rounded-md">
-              {formatTime(timeLeft)}
+            <CardTitle className="text-xl md:text-2xl">Quiz: Introduction to React</CardTitle>
+            <div className="flex items-center gap-2 font-mono text-lg font-semibold bg-muted px-3 py-1.5 rounded-md">
+              <Clock className="size-5 text-muted-foreground" />
+              <span>{formatTime(timeLeft)}</span>
             </div>
           </div>
           <div className="pt-4">
-            <Label className="text-muted-foreground">
-              Question {currentQuestionIndex + 1} of {mockQuestions.length}
-            </Label>
-            <Progress value={progress} className="mt-2" />
+            <div className="flex justify-between items-center mb-2">
+                <Label className="text-sm text-muted-foreground">
+                Question {currentQuestionIndex + 1} of {mockQuestions.length}
+                </Label>
+                <Label className="text-sm font-medium text-primary">{progress.toFixed(0)}%</Label>
+            </div>
+            <Progress value={progress} className="h-2" />
           </div>
         </CardHeader>
       </Card>
-      <Card>
-        <CardContent className="pt-6">
-          <div className="space-y-4">
-            <h2 className="text-xl font-semibold">{currentQuestion.question}</h2>
-            <RadioGroup
-              onValueChange={handleAnswerSelect}
-              value={answers[currentQuestion.id] || ''}
-              className="space-y-2"
-            >
-              {currentQuestion.options.map((option, index) => (
-                <Label
-                  key={index}
-                  htmlFor={`option-${index}`}
-                  className="flex items-center space-x-3 p-4 rounded-lg border hover:bg-accent/50 has-[input:checked]:bg-accent/20 has-[input:checked]:border-primary transition-all cursor-pointer"
-                >
-                  <RadioGroupItem value={option} id={`option-${index}`} />
-                  <span>{option}</span>
-                </Label>
-              ))}
-            </RadioGroup>
-          </div>
+      
+      <AnimatePresence mode="wait">
+        <motion.div
+            key={currentQuestionIndex}
+            variants={cardVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            transition={{ duration: 0.3 }}
+        >
+            <Card>
+                <CardContent className="pt-6">
+                <div className="space-y-6">
+                    <h2 className="text-xl font-semibold leading-relaxed">{currentQuestion.question}</h2>
+                    <RadioGroup
+                    onValueChange={handleAnswerSelect}
+                    value={answers[currentQuestion.id] || ''}
+                    className="space-y-3"
+                    >
+                    {currentQuestion.options.map((option, index) => (
+                        <Label
+                        key={index}
+                        htmlFor={`option-${index}`}
+                        className="flex items-center space-x-3 p-4 rounded-lg border hover:bg-accent/10 has-[input:checked]:bg-primary/10 has-[input:checked]:border-primary transition-all cursor-pointer text-base"
+                        >
+                        <RadioGroupItem value={option} id={`option-${index}`} />
+                        <span>{option}</span>
+                        </Label>
+                    ))}
+                    </RadioGroup>
+                </div>
 
-          <div className="mt-6 flex justify-between">
-            <Button
-              variant="outline"
-              onClick={handlePrev}
-              disabled={currentQuestionIndex === 0}
-            >
-              Previous
-            </Button>
-            {currentQuestionIndex < mockQuestions.length - 1 ? (
-              <Button onClick={handleNext}>Next</Button>
-            ) : (
-              <Button onClick={handleSubmit}>Finish & Submit</Button>
-            )}
-          </div>
-        </CardContent>
-      </Card>
+                <div className="mt-8 flex justify-between">
+                    <Button
+                    variant="outline"
+                    onClick={handlePrev}
+                    disabled={currentQuestionIndex === 0}
+                    >
+                        <ChevronLeft /> Previous
+                    </Button>
+                    {currentQuestionIndex < mockQuestions.length - 1 ? (
+                    <Button onClick={handleNext} disabled={!answers[currentQuestion.id]}>Next <ChevronRight /></Button>
+                    ) : (
+                    <Button onClick={handleSubmit} disabled={!answers[currentQuestion.id]} className="bg-accent text-accent-foreground hover:bg-accent/90">Finish & Submit <Check /></Button>
+                    )}
+                </div>
+                </CardContent>
+            </Card>
+        </motion.div>
+      </AnimatePresence>
     </div>
   );
 }

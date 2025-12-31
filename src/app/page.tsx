@@ -29,8 +29,10 @@ export default function DashboardPage() {
     <div className="flex flex-col gap-8">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-headline text-3xl font-bold">Dashboard</h1>
-          <p className="text-muted-foreground">Welcome back, User!</p>
+          <h1 className="text-3xl">Dashboard</h1>
+          <p className="text-muted-foreground">
+            Welcome back, here's a summary of your activities.
+          </p>
         </div>
         <Button asChild size="lg" className="w-full sm:w-auto">
           <Link href="/create">
@@ -41,7 +43,7 @@ export default function DashboardPage() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        <Card>
+        <Card className="hover:shadow-lg transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Quizzes</CardTitle>
             <BookOpenCheck className="text-muted-foreground" />
@@ -51,7 +53,7 @@ export default function DashboardPage() {
             <p className="text-xs text-muted-foreground">+2 since last month</p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="hover:shadow-lg transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Average Score</CardTitle>
             <TrendingUp className="text-muted-foreground" />
@@ -61,7 +63,7 @@ export default function DashboardPage() {
             <p className="text-xs text-muted-foreground">+5% since last month</p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="hover:shadow-lg transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Active Quizzes</CardTitle>
             <Activity className="text-muted-foreground" />
@@ -74,21 +76,21 @@ export default function DashboardPage() {
       </div>
 
       <div>
-        <h2 className="font-headline text-2xl font-semibold mb-4">
+        <h2 className="text-2xl mb-4">
           Recent Quizzes
         </h2>
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {recentQuizzes.map(quiz => (
-            <Card key={quiz.id} className="flex flex-col">
+            <Card key={quiz.id} className="flex flex-col hover:shadow-lg transition-shadow">
               <CardHeader>
-                <CardTitle>{quiz.title}</CardTitle>
+                <CardTitle className="text-xl">{quiz.title}</CardTitle>
                 <CardDescription className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-2">
-                  <span className="flex items-center gap-1.5">
-                    <FileText />
+                  <span className="flex items-center gap-1.5 text-sm">
+                    <FileText className="size-4" />
                     {quiz.questions} Questions
                   </span>
-                  <span className="flex items-center gap-1.5">
-                    <Clock />
+                  <span className="flex items-center gap-1.5 text-sm">
+                    <Clock className="size-4" />
                     {quiz.time} min
                   </span>
                 </CardDescription>
