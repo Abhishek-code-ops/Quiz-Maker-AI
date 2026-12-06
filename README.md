@@ -24,8 +24,8 @@ Quiz Maker AI enables users to create, manage, and take interactive quizzes usin
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/Abhishek-code-ops/quiz_maker.git
-cd quiz_maker
+git clone https://github.com/Abhishek-code-ops/Quiz-Maker-AI.git
+cd Quiz-Maker-AI
 
 # 2. Install dependencies
 npm install
